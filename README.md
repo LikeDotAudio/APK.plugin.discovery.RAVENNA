@@ -1,5 +1,7 @@
 # APK:plugin:RAVENNA
 
+**Documentation:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Development ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
+
 RAVENNA / AES67 browse, one container — and the shared AoIP readers (SDP, SAP, PTP, the RTSP `/by-name/` path) that AES67, SAP, DANTE and PTP read with.
 
 **Wiki:** [Documentation/README.md](Documentation/README.md) — principles, architecture and delivery, each checked against the code.
@@ -53,7 +55,7 @@ description only: no RTP, no subscription, no connection management.
 
 ```
 APK.audio/System/Protocols/ravenna/Device/{host}/{session}/{key}   ← QoS 0, retain clear
-  key ∈ stream format sample_rate channels destination rtp_port ptime_ms
+  key ∈ stream host format sample_rate channels destination rtp_port ptime_ms
         clock_domain refclk direction status last_online online_since
 ```
 

@@ -26,7 +26,7 @@ liveness at `APK.audio/Discovery/ravenna/+`.
 | [`SRC/src/sdp.rs`](../../SRC/src/sdp.rs) | `parse` → `StreamInfo` (discovery); `parse_stream` / `generate` → `StreamDesc` (strict, AES67 / ST 2110-30); `corpus()` over [`SRC/vectors/sdp/`](../../SRC/vectors/sdp) |
 | [`SRC/src/sap.rs`](../../SRC/src/sap.rs), [`SRC/src/ptp.rs`](../../SRC/src/ptp.rs), [`SRC/src/rtsp.rs`](../../SRC/src/rtsp.rs) | the shared SAP header, PTPv2 message and RTSP `/by-name/` readers (see the README's table of who reads what) |
 | [`SRC/src/self_test.rs`](../../SRC/src/self_test.rs) | the self test the runner serves |
-| [`SRC/config.ini`](../../SRC/config.ini) | `[ravenna]`: `enabled` and the presence pair (departures only) |
+| [`SRC/config.ini`](../../SRC/config.ini) | `[ravenna]`: `enabled`, `restate_s`, `rtsp_timeout_s`, `panels_expire_after_s` and the presence pair (departures only) |
 | [`SRC/gui/`](../../SRC/gui/manifest.json) | the `ravenna` console family and its panel |
 
 ## Data flow
@@ -36,7 +36,7 @@ liveness at `APK.audio/Discovery/ravenna/+`.
 2. **Describe.** On each resolution, `describe` sends `DESCRIBE rtsp://<ip>:<port>/by-name/<session>`
    (`rtsp_timeout_s`, 4 s) and returns the SDP body.
 3. **Parse and file.** `sdp::parse`; a non-audio SDP is dropped. The stream is filed under its host,
-   its 13 `STREAM_KEYS` published unretained and cached in `fields`; `presence::seen` keeps the
+   its 14 `STREAM_KEYS` published unretained and cached in `fields`; `presence::seen` keeps the
    host's retained presence.
 4. **Restate** the whole `fields` cache every `restate_s` (30 s). Both are `config.ini` keys read by `Settings::from_ini`.
 5. **Depart.** `ServiceRemoved` drops that session's topics from `fields`; when the host has no

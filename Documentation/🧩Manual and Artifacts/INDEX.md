@@ -9,5 +9,6 @@ How to use it and how it is built.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | PLUGIN.RAVENNA architecture |
 | [INTERFACES.md](INTERFACES.md) | APK.plugin.discovery.RAVENNA — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | PLUGIN.RAVENNA operator manual |
 | [SMOKE.md](SMOKE.md) | Smoke test — PLUGIN.RAVENNA |
 <!-- /wiki:index -->
