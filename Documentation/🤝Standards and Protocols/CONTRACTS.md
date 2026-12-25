@@ -81,6 +81,42 @@ A host goes inactive only when its last stream goes.
 | `APK.audio/System/Log/ravenna/{level}` | publish | no | contract `LogLine`: every line the runner or `elog!` prints | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:5`, `:273` |
 | `APK.audio/System/Problems/ravenna/{key}` | publish, clear | yes | contract `ProblemRecord`: raised while a fault lasts | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:177`, `:185` |
 
+## RTSP and SDP details
+
+| Item | Contract | Kept by |
+|---|---|---|
+| Request | `DESCRIBE <url> RTSP/1.0`, `CSeq: 1`, `Accept: application/sdp`, `User-Agent: APK.audio-discovery`; only `RTSP/1.0 200` is used; at most 8192 bytes are read | `SRC/src/agent.rs:116`, `:147` |
+| Announcement used | first IPv4 address; an IPv6-only announcement is ignored | `SRC/src/agent.rs:269` |
+| SDP read for a stream | `s=`, `c=`, `m=`, `a=rtpmap`, `ptime`, `clock-domain`, `ts-refclk`, `recvonly`/`sendonly`/`sendrecv`/`inactive` | `SRC/src/sdp.rs:131` |
+| `format` value | `<codec> <rate>Hz <n>ch`, `audio`, or `not an audio stream` | `SRC/src/sdp.rs:109` |
+
+## Exported library API
+
+| Item | Kept by |
+|---|---|
+| `sdp::parse` returns `StreamInfo` | `SRC/src/sdp.rs:131` |
+| `sdp::parse_stream` returns `StreamDesc` or an error: L16/L24 only (AM824 refused), 1 to 64 channels | `SRC/src/sdp.rs:332` |
+| `sdp::generate(StreamDesc)` writes AES67 or ST 2110-30 SDP | `SRC/src/sdp.rs:296` |
+| `sdp::conformance_level` (A, AX, B, BX, C, CX), `sdp::channel_order`, `Encoding`, `Profile` (`aes67`, `st2110-30`) | `SRC/src/sdp.rs:225`, `:263`, `:278` |
+| `sap::encode`, `sap::parse`, `sap::msg_id_hash` (FNV-1a folded to 16 bits) | `SRC/src/sap.rs:55`, `:70`, `:120` |
+| `rtsp::url_encode`, `url_decode`, `by_name_url` | `SRC/src/rtsp.rs:13`, `:28`, `:46` |
+| `ptp::parse` (PTPv2, ports 319 and 320, group `224.0.1.129`), `ptp::encode_delay_req`, `PtpMessage`, `clock_id_to_mac` | `SRC/src/ptp.rs:38`, `:423`, `:451` |
+| Cargo features: `agent` (default), `serde` | `SRC/Cargo.toml:19` |
+
+## Container and build
+
+| Item | Contract | Kept by |
+|---|---|---|
+| Compose | project `apk-audio`, service `ravenna`, container `Plugin-RAVENNA`, profile `discovery`, extends `plugin-host` | `Docker/docker-compose.yml` |
+| Labels | `audio.apk.raise`, `audio.apk.serves`, `audio.apk.purpose` (with `.what`, `.why`), `audio.apk.endpoint.1` (`tcp://127.0.0.1:554`) | `Docker/docker-compose.yml` |
+| From `plugin-host` | host network, all capabilities dropped, read-only root, `/tmp` tmpfs, volumes `apk-audio-logs` on `/logs` and `apk-audio-mac-lookup-cache` on `/var/lib/apkaudio/mac`, healthcheck `apk-plugin-health` | `DISCOVERY.Engine/Docker/plugin-base.yml` |
+| Environment from `plugin-host` | `MQTT_HOST` (from `APK_BAREMETAL_MQTT_HOST`, default `127.0.0.1`), `MQTT_PORT` (from `APK_BAREMETAL_MQTT_PORT`, default `1883`), `APK_MQTT_USERNAME`, `APK_MQTT_PASSWORD`, `APK_NODE`, `APK_IMAGE_REV` | `DISCOVERY.Engine/Docker/plugin-base.yml` |
+| CI | reusable workflow `APK.plugin.SDK/.github/workflows/plugin-ci.yml@sdk-v2.5` | `.github/workflows/ci.yml` |
+
+## Self-test checks
+
+Names in the report, kept by `SRC/src/self_test.rs`: `landing_spots_build`, `config_section_still_names_this_module`, `an_sdp_yields_a_stream`. The exported entry is `self_test_json(depth_word)`.
+
 ## Names in the source that are not contracts
 
 The source holds these names. Each one is not a contract, for the reason given.
@@ -90,5 +126,15 @@ The source holds these names. Each one is not a contract, for the reason given.
 | `APK.audio/System/Protocols/ravenna/Device/desk_local/Desk_preMO` | `SRC/src/agent.rs:585` | test value in unit test code: instance of pattern `APK.audio/System/Protocols/<protocol>/Device/<device path>` |
 | `APK.audio/System/Protocols/ravenna/Device/desk_local` | `SRC/src/agent.rs:591` | test value in unit test code: instance of pattern `APK.audio/System/Protocols/<protocol>/Device/<device path>` |
 | `APK.audio/System/Protocols/ravenna/Device/desk` | `SRC/src/agent.rs:678` | test value in unit test code: instance of pattern `APK.audio/System/Protocols/<protocol>/Device/<device path>` |
+
+## Audit coverage
+
+Line-by-line contract audit. Blank lines, punctuation-only lines, comment lines, Rust `use` lines and `#[cfg(test)]` modules were filtered out before reading; their contents are not audited.
+
+Read: `Docker/docker-compose.yml`, `.github/workflows/ci.yml`, `SRC/Cargo.toml`, `SRC/agent.toml`, `SRC/config.ini`, `SRC/gui/manifest.json`, `SRC/src/agent.rs`, `bin/apk-ravenna.rs`, `lib.rs`, `ptp.rs`, `rtsp.rs`, `sap.rs`, `sdp.rs`, `self_test.rs`, the files in `SRC/vectors/sdp/`.
+
+Not read: the panel template `SRC/gui/ravenna/ravenna.json`, `README.md` and other `Documentation/` pages, lock files, pictures, `.gitignore`.
+
+The runner line references under `DISCOVERY.Engine/SRC/RUNNER/` belong to another repository. Only those lines and their neighbours were checked, not that whole source.
 
 *Part of APK.audio. MIT Licence.*
