@@ -57,4 +57,28 @@ The binary is built on `apk-plugin-runner` (the `APK.plugin.SDK` repository). Th
 | Presence, retained | `APK.audio/Discovery/…/{deviceId}`: the status of each device | `DISCOVERY.Engine/SRC/RUNNER/src/presence/mod.rs:3` |
 | Device panels, retained | `APK.audio/System/Gui/Panels/<key>`, built from `gui/manifest.json` and its template | `DISCOVERY.Engine/SRC/RUNNER/src/panels.rs:92` |
 
+## Device root and presence record
+
+| Item | Contract | Kept by |
+|---|---|---|
+| `APK.audio/System/Protocols/ravenna/Device/{host}` | the device root that the host presence record points to. `{host}` and `{session}` are sanitized names | `SRC/src/agent.rs:99`, `:347` |
+| Presence `extra.ravenna.streams[]` | for each stream: `session`, `format`, `sample_rate`, `channels`, `destination`, `rtp_port`, `ptime_ms`, `clock_domain`, `refclk`, `direction` | `SRC/src/agent.rs:334` |
+
+A host goes inactive only when its last stream goes.
+
+## SAP packet
+
+`sap::encode` writes and `sap::parse` reads SAP version 1 with payload type `application/sdp`. Groups: `239.255.255.255` (AES67) and `224.2.127.254` (global), port 9875. Encrypted and compressed packets are refused (`SRC/src/sap.rs:42`, `:55`, `:120`).
+
+## Panel manifest
+
+`gui/manifest.json` declares the family `ravenna`: `tab` `2_RAVENNA`, `tree` `7_Device_Consoles`, `bim.part` `protocol/ravenna`. The template is `gui/ravenna/ravenna.json`.
+
+## Log lines and problem records (shared runner)
+
+| Topic | Direction | Retained | Content | Kept by (engine tree) |
+|---|---|---|---|---|
+| `APK.audio/System/Log/ravenna/{level}` | publish | no | contract `LogLine`: every line the runner or `elog!` prints | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:5`, `:273` |
+| `APK.audio/System/Problems/ravenna/{key}` | publish, clear | yes | contract `ProblemRecord`: raised while a fault lasts | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:177`, `:185` |
+
 *Part of APK.audio. MIT Licence.*
